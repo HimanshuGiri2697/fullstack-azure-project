@@ -1,4 +1,6 @@
 
+import { useState } from "react";
+
 import {
   Users,
   UserCheck,
@@ -10,7 +12,15 @@ import {
   Bell,
 } from "lucide-react";
 
-const employees = [
+interface Employee {
+  id: number;
+  name: string;
+  role: string;
+  department: string;
+  status: "Active" | "Inactive";
+}
+
+const employees: Employee[] = [
   {
     id: 1,
     name: "Rahul Sharma",
@@ -35,6 +45,20 @@ const employees = [
 ];
 
 function App() {
+  const [searchTerm, setSearchTerm] = useState("");
+
+  const filteredEmployees = employees.filter((employee) =>
+    `${employee.name} ${employee.role} ${employee.department}`
+      .toLowerCase()
+      .includes(searchTerm.toLowerCase())
+  );
+
+  const totalEmployees = employees.length;
+  const activeEmployees = employees.filter(
+    (employee) => employee.status === "Active"
+  ).length;
+  const inactiveEmployees = totalEmployees - activeEmployees;
+
   return (
     <div className="app">
       <aside className="sidebar">
@@ -51,26 +75,26 @@ function App() {
       <main className="main-content">
         <header>
           <h1>Employee Dashboard</h1>
-          <Bell />
+          <Bell size={22} />
         </header>
 
         <section className="stats">
           <div className="stat-card">
-            <Users />
+            <Users size={24} />
             <h3>Total Employees</h3>
-            <h2>150</h2>
+            <h2>{totalEmployees}</h2>
           </div>
 
           <div className="stat-card">
-            <UserCheck />
+            <UserCheck size={24} />
             <h3>Active Employees</h3>
-            <h2>135</h2>
+            <h2>{activeEmployees}</h2>
           </div>
 
           <div className="stat-card">
-            <UserPlus />
-            <h3>New Employees</h3>
-            <h2>15</h2>
+            <UserPlus size={24} />
+            <h3>Inactive Employees</h3>
+            <h2>{inactiveEmployees}</h2>
           </div>
         </section>
 
@@ -79,7 +103,13 @@ function App() {
 
           <div className="search">
             <Search size={18} />
-            <input placeholder="Search employees..." />
+
+            <input
+              type="text"
+              placeholder="Search employees..."
+              value={searchTerm}
+              onChange={(event) => setSearchTerm(event.target.value)}
+            />
           </div>
 
           <table>
@@ -93,14 +123,20 @@ function App() {
             </thead>
 
             <tbody>
-              {employees.map((employee) => (
-                <tr key={employee.id}>
-                  <td>{employee.name}</td>
-                  <td>{employee.role}</td>
-                  <td>{employee.department}</td>
-                  <td>{employee.status}</td>
+              {filteredEmployees.length > 0 ? (
+                filteredEmployees.map((employee) => (
+                  <tr key={employee.id}>
+                    <td>{employee.name}</td>
+                    <td>{employee.role}</td>
+                    <td>{employee.department}</td>
+                    <td>{employee.status}</td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td colSpan={4}>No employees found.</td>
                 </tr>
-              ))}
+              )}
             </tbody>
           </table>
         </section>
